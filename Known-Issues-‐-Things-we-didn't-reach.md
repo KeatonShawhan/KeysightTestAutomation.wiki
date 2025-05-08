@@ -1,0 +1,2 @@
+## Networking Outage KS8500 Disconnect
+Since we are running our test plans locally on each of the pi's, we can't truly simulate a network outage in the sense where we lose an online connection to KS8500 for an outage backup-cache approach.
