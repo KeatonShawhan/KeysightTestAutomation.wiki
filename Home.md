@@ -7,11 +7,11 @@ Welcome! This wiki contains guides, architecture details, and reference material
 ## Navigation
 
 * **[Getting Started](Getting-Started)** – install and run your first test.
-* **[Test Scenarios](docs/test-scenarios.html)** – explore built‑in workload patterns.
-* **[Architecture](docs/architecture.html)** – learn about the system design.
-* **[Automation Guide](docs/automation-guide.html)** – orchestrate with Ansible.
-* **[Metrics & Analysis](docs/metrics-analysis.html)** – analyse performance data.
-* **[Troubleshooting](docs/troubleshooting.html)** – diagnose and fix issues.
-* **[Contributing](docs/contributing.html)** – join the project.
+* **[Test Scenarios](Test Scenarios)** – explore built‑in workload patterns.
+* **[Architecture](Architecture)** – learn about the system design.
+* **[Automation Guide](Automation Guide)** – orchestrate with Ansible.
+* **[Metrics & Analysis](Metrics & Analysis)** – analyse performance data.
+* **[Troubleshooting](Troubleshooting)** – diagnose and fix issues.
+* **[Contributing](Contributing)** – join the project.
 
 ---
