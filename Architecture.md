@@ -1,6 +1,6 @@
 # System Architecture
 
-This document offers a comprehensive look at the **Keysight Test Automation Suite**—its tiers, component interactions, data paths, and deployment patterns.
+This document offers a comprehensive look at the component interactions, data paths, and deployment patterns of the Keysight framework.
 
 ---
 
