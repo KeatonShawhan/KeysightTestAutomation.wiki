@@ -6,7 +6,7 @@ Welcome! This wiki contains guides, architecture details, and reference material
 
 ## Navigation
 
-* **[Getting Started](docs/getting-started.html)** – install and run your first test.
+* **[Getting Started](Getting-Started)** – install and run your first test.
 * **[Test Scenarios](docs/test-scenarios.html)** – explore built‑in workload patterns.
 * **[Architecture](docs/architecture.html)** – learn about the system design.
 * **[Automation Guide](docs/automation-guide.html)** – orchestrate with Ansible.
