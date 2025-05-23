@@ -32,7 +32,7 @@ Generate a fresh inventory of all Pis tagged **`farmslug`**:
 
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_9am_monday.yml \
-  --extra-vars "runners=3 reg_token=YOUR_TOKEN"
+  --extra-vars "runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
 ```
 
 *Simulates peak‑morning load with wave‑based execution.*
@@ -41,7 +41,7 @@ ansible-playbook -i ~/hosts.yml ansible/run_9am_monday.yml \
 
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_active_lab.yml \
-  --extra-vars "simulation_time=300 runners=3"
+  --extra-vars "simulation_time=300, runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
 ```
 
 *Continuous testing with random intervals between runs.*
@@ -50,7 +50,7 @@ ansible-playbook -i ~/hosts.yml ansible/run_active_lab.yml \
 
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_network_outage.yml \
-  --extra-vars "runtime_before_outage=300 outage_duration=60"
+  --extra-vars "runtime_before_outage=300 outage_duration=60, runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
 ```
 
 *Pauses runners mid‑execution to test resilience.*
