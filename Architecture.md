@@ -1,189 +1,115 @@
 # System Architecture
 
-This document offers a comprehensive look at the component interactions, data paths, and deployment patterns of the Keysight framework.
+Three-tier distributed test automation platform with Ansible orchestration and Tailscale mesh networking.
 
----
+## Architecture Overview
 
-## High‑Level Architecture
+| Tier | Components | Responsibilities |
+|------|------------|------------------|
+| **Control** | Ansible controller, dynamic inventory, metrics aggregator | Orchestration, discovery, reporting |
+| **Execution** | Raspberry Pi cluster, OpenTAP runners, resource monitors | Distributed test execution, telemetry |
+| **Data** | Local metrics stores, central aggregator, export pipelines | Data persistence, consolidation, visualization |
 
-The platform is split into **three** logical tiers:
-
-| Tier          | Core Components                                                        | Primary Responsibilities                       |
-| ------------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
-| **Control**   | • Ansible controller  <br>• Dynamic inventory <br>• Metrics aggregator | Orchestration, discovery, and reporting        |
-| **Execution** | • Raspberry Pi cluster <br>• OpenTAP runners <br>• Resource monitors   | Distributed test execution and local telemetry |
-| **Data**      | • Local metrics stores <br>• Central aggregator <br>• Export pipelines | Persistence, consolidation, and visualisation  |
-
----
-
-### Control Tier
-
-* **Ansible Controller** – orchestrates playbooks and coordinates execution.
-* **Inventory Management** – uses Tailscale tags for node discovery.
-* **Metrics Aggregation** – collects and merges all node‑level telemetry.
-
-### Execution Tier
-
-* **Raspberry Pi Nodes** – ARM64 hosts that run OpenTAP.
-* **OpenTAP Runners** – isolated engines launched per node.
-* **Resource Monitoring** – lightweight daemons capturing system metrics.
-
-### Data Tier
-
-* **Local Storage** – per‑node CSV and line‑protocol dumps.
-* **Central Cache** – controller consolidates data.
-* **Export Formats** – InfluxDB LP, CSV, Grafana‑ready charts.
-
----
-
-## Component Details
+## Core Components
 
 ### Ansible Controller
+- Central orchestration hub
+- Executes playbooks and manages secrets
+- Aggregates metrics from all nodes
 
-|                     | Description                                                                      |
-| ------------------- | -------------------------------------------------------------------------------- |
-| **Role**            | Central orchestration hub                                                        |
-| **Key Tasks**       | Execute playbooks, sync git, aggregate metrics, manage secrets                   |
-| **Important Files** | `ansible/run_*.yml`, `ansible/generate_inventory.sh`, `group_vars/all/vault.yml` |
-
-### Raspberry Pi Nodes
-
-|                | Details                                 |
-| -------------- | --------------------------------------- |
-| **Hardware**   | Pi 4 (8 GB+ recommended)                |
-| **OS**         | Ubuntu/Debian aarch64                   |
-| **Networking** | Tailscale mesh; MagicDNS hostnames      |
-| **Services**   | OpenTAP runners, resource monitors, SSH |
+### Raspberry Pi Nodes
+- **Hardware:** Pi 4 (8GB+ recommended)
+- **OS:** Ubuntu/Debian aarch64
+- **Networking:** Tailscale mesh with MagicDNS
+- **Services:** OpenTAP runners, resource monitors, SSH
 
 ### OpenTAP Runners
-
-|               | Details                                          |
-| ------------- | ------------------------------------------------ |
-| **Ports**     | 20110 – 20220 (unique per runner)                |
-| **Isolation** | Separate working dirs & configs                  |
-| **Lifecycle** | Template‑driven deploy, auto register/deregister |
-| **Metrics**   | Per‑runner CPU, mem, exec times                  |
-
----
+- **Ports:** 20110-20220 (unique per runner)
+- **Isolation:** Separate working directories and configurations
+- **Lifecycle:** Template-driven deployment with auto-registration
+- **Metrics:** Per-runner performance and resource tracking
 
 ## Network Architecture
 
 ### Tailscale Mesh
-
-* **Zero‑config** overlay network with automatic encryption.
-* **MagicDNS** allows nodes to resolve `<hostname>.ts.net`.
-* **Tags** (e.g. `tag:farmslug`) group execution hosts.
+- Zero-config encrypted overlay network
+- MagicDNS resolution (`<hostname>.ts.net`)
+- Tag-based grouping (`tag:farmslug`)
 
 ### Port Allocation
-
-| Service             | Port(s)     | Purpose                  |
-| ------------------- | ----------- | ------------------------ |
-| OpenTAP Runner      | 20110‑20220 | Test execution endpoints |
-| SSH                 | 22          | Ansible connectivity     |
-| Tailscale WireGuard | 41641       | Mesh traffic             |
-
----
+| Service | Port(s) | Purpose |
+|---------|---------|---------|
+| OpenTAP Runner | 20110-20220 | Test execution endpoints |
+| SSH | 22 | Ansible connectivity |
+| Tailscale WireGuard | 41641 | Mesh traffic |
 
 ## Data Flow
 
-### Test‑Execution Sequence
+### Test Execution Sequence
+1. **Initiate** - Controller starts playbook
+2. **Prepare** - Nodes stop existing runners, pull latest code
+3. **Deploy** - Spawn and register new runners
+4. **Execute** - Scenario logic drives test execution
+5. **Collect** - Stream metrics locally on each node
+6. **Aggregate** - Controller gathers all performance data
+7. **Report** - Generate consolidated summaries and visualizations
 
-1. **Initiate** – controller starts playbook.
-2. **Prepare** – nodes stop existing runners and pull latest code.
-3. **Deploy** – new runners spawn and register.
-4. **Execute** – scenario logic drives tests.
-5. **Collect** – nodes stream metrics locally.
-6. **Aggregate** – controller gathers all data.
-7. **Report** – consolidated summaries & visuals.
-
-### Metrics Flow (Conceptual)
-
-```text
-┌───────────────┐    ┌───────────────┐    ┌───────────────┐
-│  Pi Node 1    │    │  Pi Node 2    │    │  Pi Node N    │
-│               │    │               │    │               │
-│ RunnerMetrics │    │ RunnerMetrics │    │ RunnerMetrics │
-│ SystemMetrics │    │ SystemMetrics │    │ SystemMetrics │
-└──────┬────────┘    └──────┬────────┘    └──────┬────────┘
-       │                     │                     │
-       └───────────┬─────────┴───────────┬─────────┘
-                   ▼                     
-            ┌──────────────────┐
-            │  Ansible         │
-            │  Controller      │
-            │ AggregatedMetrics│
-            │  InfluxDBExport  │
-            └──────────────────┘
+### Metrics Architecture
+```
+Pi Node 1          Pi Node 2          Pi Node N
+├─ Runner Metrics  ├─ Runner Metrics  ├─ Runner Metrics
+└─ System Metrics  └─ System Metrics  └─ System Metrics
+         │                   │                   │
+         └─────────────┬─────────────┬───────────┘
+                       ▼
+                Ansible Controller
+                ├─ Aggregated Metrics
+                └─ InfluxDB Export
 ```
 
----
+## Security
 
-## Security Architecture
+| Component | Implementation |
+|-----------|----------------|
+| **Authentication** | Ed25519 SSH keys, distributed by bootstrap |
+| **Secrets** | Ansible Vault for tokens and API keys |
+| **Network** | Tailscale ACLs, device auth, end-to-end encryption |
+| **Isolation** | Port scoping, per-runner process separation |
 
-| Aspect              | Implementation                                                           |
-| ------------------- | ------------------------------------------------------------------------ |
-| **SSH Keys**        | Ed25519; distributed by bootstrap; hostkey checking disabled within mesh |
-| **Secrets Storage** | Ansible Vault (tokens, API keys)                                         |
-| **Mesh Security**   | Tailscale ACLs, device auth, end‑to‑end encryption                       |
-| **Isolation**       | Port scoping; per‑runner processes                                       |
+## Monitoring
 
----
+### System Metrics
+- CPU (per-core and aggregate)
+- Memory usage and pressure
+- Disk I/O rates
+- Network RX/TX
+
+### Application Metrics
+- Test execution times and status
+- Runner health and availability
+- Queue depths and failure counts
+
+### Visualization
+- Real-time dashboards via Grafana
+- Historical analysis for capacity planning
+- Automated chart generation with gnuplot
 
 ## Deployment Patterns
 
-### Single Controller / Multi‑Node
+- **Standard:** Single controller with multiple Pi nodes
+- **High Availability:** Multiple controllers sharing inventory
+- **Hybrid:** Mix of on-premises and cloud runners
 
-Standard setup: one controller and many Pis on a shared tailnet.
+## Scalability
 
-### Multi‑Controller
+- **Horizontal scaling:** Add nodes → automatic inventory updates
+- **Resource limits:** Bounded by per-node RAM/CPU capacity
+- **Cleanup:** Automated removal of old metrics and logs
 
-For scale or redundancy; controllers share inventory and balance workload.
+## Failure Recovery
 
-### Hybrid Cloud
-
-Mix on‑prem Pis with cloud runners; connect via VPN or shared tailnet.
-
----
-
-## Scalability & Resource Management
-
-* **Horizontal scale**: add nodes → inventory auto‑updates.
-* **Runner limits**: bound per‑node by available RAM / CPU.
-* **Automatic cleanup**: scheduled removal of old metrics.
-
----
-
-
-
-## Monitoring & Observability
-
-### System Metrics
-
-* CPU (per‑core & total)
-* Memory usage & pressure
-* Disk I/O rates
-* Network RX/TX
-
-### Application Metrics
-
-* Test durations & status
-* Runner health
-* Queue depths
-* Failure counts
-
-### Visualisation
-
-* **Real‑time** dashboards via Grafana.
-* **Historical** trend analysis for capacity planning.
-
----
-
-## Failure Modes & Recovery
-
-| Category     | Examples                   | Recovery Tactics                |
-| ------------ | -------------------------- | ------------------------------- |
-| **Network**  | Partition, DNS failure     | Auto‑reconnect, manual reboot   |
-| **Resource** | OOM, disk full             | Auto‑cleanup, scale‑out         |
-| **Service**  | Runner crash, token expiry | Supervisor restart, re‑register |
-
----
+| Category | Examples | Recovery |
+|----------|----------|----------|
+| **Network** | Partition, DNS failure | Auto-reconnect, manual intervention |
+| **Resource** | OOM, disk full | Auto-cleanup, horizontal scaling |
+| **Service** | Runner crash, token expiry | Process restart, re-registration |
