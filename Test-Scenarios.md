@@ -1,6 +1,6 @@
 # Test Scenarios
 
-Five built-in scenarios target common performance and reliability testing requirements.
+Built-in scenarios target common performance and reliability testing requirements.
 
 ## 9 AM Monday Scenario
 
