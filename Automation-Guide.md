@@ -63,14 +63,6 @@ Host *.ts.net
     StrictHostKeyChecking no
 ```
 
-## Execution Workflow
-
-1. **Preparation** - Stash local changes, pull latest code
-2. **Deployment** - Launch test scripts on all nodes asynchronously
-3. **Monitoring** - Track progress and wait for completion
-4. **Collection** - Fetch logs and metrics from every node
-5. **Aggregation** - Consolidate data into InfluxDB line protocol
-
 ## Troubleshooting
 
 **Test connectivity:**
@@ -87,11 +79,3 @@ ansible-playbook -i ~/hosts.yml playbook.yml -v
 ```bash
 ansible-playbook -i ~/hosts.yml playbook.yml --limit pi-node-01
 ```
-
-## Best Practices
-
-- Verify connectivity before large runs
-- Store all secrets in Ansible Vault
-- Start with small runner counts for validation
-- Monitor system resources during execution
-- Rotate registration tokens regularly
