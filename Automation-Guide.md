@@ -1,98 +1,60 @@
 # Ansible Automation Guide
 
-Use Ansible to orchestrate and streamline test execution across your Raspberry Pi cluster.
-
----
-
-## Overview
-
-Ansible automates the entire workflow:
-
-* **Inventory management** – discovers Pi nodes via Tailscale tags.
-* **Parallel execution** – runs tests across multiple nodes simultaneously.
-* **Metrics aggregation** – collects and merges performance data.
-* **Lifecycle handling** – manages setup, execution, and cleanup.
-
----
+Orchestrate test execution across Raspberry Pi clusters with automated inventory management, parallel execution, and metrics aggregation.
 
 ## Inventory Management
 
-Generate a fresh inventory of all Pis tagged **`farmslug`**:
+Generate inventory from Tailscale-tagged nodes:
 
 ```bash
-# Creates ~/hosts.yml
-./generate_inventory.sh
+./ansible/generate_inventory.sh
+# Creates ~/hosts.yml with all farmslug-tagged Pis
 ```
 
----
+## Playbook Execution
 
-## Available Playbooks
-
-### 1. 9 AM Monday Scenario
-
+### 9 AM Monday Scenario
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_9am_monday.yml \
-  --extra-vars "runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
+  --extra-vars "runners=3 test_plan=Baseline.TapPlan reg_token=YOUR_TOKEN"
 ```
 
-*Simulates peak‑morning load with wave‑based execution.*
-
-### 2. Active Lab Scenario
-
+### Active Lab Scenario
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_active_lab.yml \
-  --extra-vars "simulation_time=300, runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
+  --extra-vars "simulation_time=300 runners=3 test_plan=Baseline.TapPlan reg_token=YOUR_TOKEN"
 ```
 
-*Continuous testing with random intervals between runs.*
-
-### 3. Network Outage Scenario
-
+### Network Outage Scenario
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_network_outage.yml \
-  --extra-vars "runtime_before_outage=300 outage_duration=60, runners=3, test_plan=YOUR_PLAN_PATH, reg_token=YOUR_TOKEN"
+  --extra-vars "runtime_before_outage=300 outage_duration=60 runners=3 test_plan=Baseline.TapPlan reg_token=YOUR_TOKEN"
 ```
 
-*Pauses runners mid‑execution to test resilience.*
-
-### 4. Cleanup
-
+### Cleanup
 ```bash
 ansible-playbook -i ~/hosts.yml ansible/run_cleanup_metrics.yml \
   --extra-vars "days_old=7"
 ```
 
-*Removes old test metrics on all nodes.*
-
----
-
 ## Configuration
 
-### Ansible Vault for Secrets
-
-Store sensitive data securely:
-
+### Ansible Vault
 ```bash
-# Create an encrypted vault
 ansible-vault create group_vars/all/vault.yml
 ```
 
-In the editor:
-
+Vault contents:
 ```yaml
 vault_reg_token: "your-registration-token"
 ```
 
 Reference in playbooks:
-
 ```yaml
-auth_token: "{{ vault_reg_token }}"
+reg_token: "{{ vault_reg_token }}"
 ```
 
 ### SSH Configuration
-
-Mesh connectivity:
-
 ```ini
 # ~/.ssh/config
 Host *.ts.net
@@ -101,44 +63,35 @@ Host *.ts.net
     StrictHostKeyChecking no
 ```
 
----
+## Execution Workflow
 
-## How It Works
-
-1. **Git management** – stashes local changes and pulls the latest code.
-2. **Async execution** – launches test scripts on each node.
-3. **Progress monitoring** – waits for tests to complete.
-4. **Metrics collection** – fetches logs and metrics from every node.
-5. **Aggregation** – consolidates data into InfluxDB‑compatible output.
-
----
+1. **Preparation** - Stash local changes, pull latest code
+2. **Deployment** - Launch test scripts on all nodes asynchronously
+3. **Monitoring** - Track progress and wait for completion
+4. **Collection** - Fetch logs and metrics from every node
+5. **Aggregation** - Consolidate data into InfluxDB line protocol
 
 ## Troubleshooting
 
-* **Ping all nodes**:
+**Test connectivity:**
+```bash
+ansible all -i ~/hosts.yml -m ping
+```
 
-  ```bash
-  ansible all -i ~/hosts.yml -m ping
-  ```
-* **Verbose run**:
+**Verbose execution:**
+```bash
+ansible-playbook -i ~/hosts.yml playbook.yml -v
+```
 
-  ```bash
-  ansible-playbook -i ~/hosts.yml playbook.yml -v
-  ```
-* **Single‑node test**:
-
-  ```bash
-  ansible-playbook -i ~/hosts.yml playbook.yml --limit pi-node-01
-  ```
-
----
+**Single node testing:**
+```bash
+ansible-playbook -i ~/hosts.yml playbook.yml --limit pi-node-01
+```
 
 ## Best Practices
 
-* Always verify connectivity before launching large runs.
-* Store every secret in **Ansible Vault**.
-* Start with a small runner count to validate changes.
-* Monitor CPU, memory, and disk during execution.
-* Rotate and refresh registration tokens regularly.
-
----
+- Verify connectivity before large runs
+- Store all secrets in Ansible Vault
+- Start with small runner counts for validation
+- Monitor system resources during execution
+- Rotate registration tokens regularly
