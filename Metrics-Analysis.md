@@ -56,24 +56,6 @@ When gnuplot is available, charts are generated automatically:
 
 Summary reports include baseline vs concurrent performance, statistical analysis (min/max/average), and system resource statistics.
 
-## Manual Analysis
-
-**CPU average:**
-```bash
-awk -F',' 'NR>1 {sum+=$2} END {print sum/NR}' resource_usage.log
-```
-
-**Peak memory:**
-```bash
-awk -F',' 'NR>1 {if($3>max) max=$3} END {print max/1024 " MB"}' resource_usage.log
-```
-
-**Generate plots:**
-```bash
-gnuplot -e "set terminal png; set output 'cpu.png'; \
-           plot 'resource_usage.log' using 1:2 with lines"
-```
-
 ## Performance Troubleshooting
 
 | Issue | Solution |
